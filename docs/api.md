@@ -10,7 +10,9 @@ REST sobre HTTPS. Documentação viva em **Swagger UI** (`/swagger-ui.html`) e O
 - Erros no formato Problem Details (`application/problem+json`).
 - Filtro por `context` e checagem de propriedade acontecem **no servidor** — o cliente nunca escolhe dados de outro usuário via parâmetro.
 
-## Já implementado (Fase 1)
+## Já implementado
+
+**Fase 1 — infra**
 
 | Método | Rota | Descrição |
 |--------|------|-----------|
@@ -18,13 +20,27 @@ REST sobre HTTPS. Documentação viva em **Swagger UI** (`/swagger-ui.html`) e O
 | GET | `/actuator/health` | Saúde detalhada (inclui banco). |
 | GET | `/swagger-ui.html` | Documentação interativa. |
 
+**Fase 2 — autenticação** (endpoints públicos exceto `/me`)
+
+| Método | Rota | Descrição |
+|--------|------|-----------|
+| POST | `/auth/register` | Cria conta e já autentica (201). |
+| POST | `/auth/login` | Autentica; retorna access token + cookie de refresh. |
+| POST | `/auth/refresh` | Rotaciona o refresh (cookie) e emite novo access token. |
+| POST | `/auth/logout` | Encerra a sessão e limpa o cookie. |
+| POST | `/auth/forgot-password` | Solicita recuperação (sempre 200; sem enumeração). |
+| POST | `/auth/reset-password` | Redefine a senha via token. |
+| GET | `/me` | Perfil do usuário autenticado. |
+| PATCH | `/me` | Atualiza perfil. |
+| DELETE | `/me` | Exclui a conta (soft delete). |
+
+- **Access token**: JWT (Bearer), validade curta (15 min). Enviado em `Authorization: Bearer <token>`.
+- **Refresh token**: opaco, em cookie `httpOnly`/`SameSite=Strict`/path `/auth`; rotacionado a cada uso, com detecção de reuso (derruba a família).
+- Senhas com **Argon2id**. Rate limiting nos endpoints sensíveis.
+
 ## Planejado (próximas fases)
 
 ```
-POST   /auth/register        POST /auth/login       POST /auth/refresh
-POST   /auth/logout          POST /auth/forgot      POST /auth/reset
-GET    /me                   PATCH /me              DELETE /me
-
 POST   /relationships/invitations
 POST   /relationships/invitations/{id}/accept | /decline | /cancel
 POST   /relationships/{id}/end

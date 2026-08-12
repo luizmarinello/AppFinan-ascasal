@@ -44,6 +44,14 @@ Registro curto das decisões e do porquê. Data: 2026-08-12.
 **Decisão:** Server-Sent Events para refletir atividade conjunta; polling como fallback.
 **Por quê:** o casal só precisa "perceber" mudanças; WebSocket bidirecional seria excesso.
 
+## ADR-012 — E-mail: VARCHAR normalizado, não citext (2026-08-12)
+**Decisão:** coluna `email VARCHAR(254)`; case-insensitivity garantida normalizando para minúsculas na aplicação (trim + lowercase no `AuthService`).
+**Por quê:** o Hibernate `ddl-auto=validate` rejeita o tipo `citext` (reportado como `Types#OTHER`). Normalizar no app é portável, simples e evita atrito de validação. A extensão `citext` criada na V1 permanece (migration já publicada é imutável), porém sem uso.
+
+## ADR-013 — Sessões: JWT access curto + refresh rotativo opaco (2026-08-12)
+**Decisão:** access token JWT (HS256, 15 min); refresh token opaco em cookie httpOnly/SameSite=Strict, hash sha-256 no banco, rotação a cada uso com detecção de reuso (revoga a família inteira).
+**Por quê:** access curto limita janela de exposição; refresh rotativo + detecção de reuso mitiga roubo de token. A revogação de reuso roda em transação separada (REQUIRES_NEW) para commitar antes do 401.
+
 ## ADR-011 — Maven Wrapper
 **Decisão:** versionar `./mvnw` (Maven 3.9.16).
 **Por quê:** build reproduzível em qualquer máquina/CI sem instalar Maven.

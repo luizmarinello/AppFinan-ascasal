@@ -6,7 +6,8 @@
 
 | Versão | O que faz |
 |--------|-----------|
-| `V1__baseline.sql` | Habilita extensão `citext` (e-mail case-insensitive). Tabelas entram a partir da Fase 3. |
+| `V1__baseline.sql` | Habilita extensão `citext` (acabou não usada — ver ADR-012). |
+| `V2__auth.sql` | `users`, `refresh_token`, `password_reset_token`. E-mail em `VARCHAR(254)` normalizado na app. |
 
 Convenção: `V{n}__descricao_em_snake_case.sql`. Migrations são **imutáveis** depois de aplicadas — nunca editar uma já executada; criar a próxima.
 

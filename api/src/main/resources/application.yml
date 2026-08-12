@@ -25,6 +25,16 @@ spring:
 server:
   port: ${API_PORT:8080}
 
+# Autenticação (segredo do JWT vem do ambiente — nunca versionado)
+app:
+  auth:
+    jwt-secret: ${JWT_SECRET}
+    access-ttl: PT15M
+    refresh-ttl: P30D
+    reset-ttl: PT30M
+    cookie-name: refresh_token
+    cookie-secure: ${AUTH_COOKIE_SECURE:false}
+
 # Actuator: expõe apenas health/info por padrão (nada sensível aberto).
 management:
   endpoints:

@@ -38,9 +38,10 @@ class FinanceApplicationTests {
     static PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>("postgres:16-alpine");
 
     @DynamicPropertySource
-    static void hibernate(DynamicPropertyRegistry registry) {
-        // Sem entidades ainda; nada para validar. Evita ruído do Hibernate na Fase 1.
-        registry.add("spring.jpa.hibernate.ddl-auto", () -> "none");
+    static void props(DynamicPropertyRegistry registry) {
+        // Segredo de teste (>= 32 bytes) para o JwtService subir no contexto.
+        registry.add("app.auth.jwt-secret",
+                () -> "test-only-secret-0123456789-abcdefghijklmnop");
     }
 
     @Autowired
