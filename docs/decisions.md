@@ -52,6 +52,11 @@ Registro curto das decisões e do porquê. Data: 2026-08-12.
 **Decisão:** access token JWT (HS256, 15 min); refresh token opaco em cookie httpOnly/SameSite=Strict, hash sha-256 no banco, rotação a cada uso com detecção de reuso (revoga a família inteira).
 **Por quê:** access curto limita janela de exposição; refresh rotativo + detecção de reuso mitiga roubo de token. A revogação de reuso roda em transação separada (REQUIRES_NEW) para commitar antes do 401.
 
+## ADR-014 — Relação criada no aceite; uma relação ativa por usuário (2026-08-12)
+**Decisão:** a `Relationship` (e seus 2 membros) é criada **no momento do aceite**, não no envio do convite. A `Invitation` é independente até então (`relationship_id` nulo). Um usuário só pode estar em **uma relação ativa**, garantido por índice único parcial `ux_member_active_user` (`WHERE status='ACTIVE'`).
+**Por quê:** evita relações "de um membro só" órfãs e simplifica os estados. O índice parcial garante a invariante no banco (defesa contra corrida), além da checagem no serviço.
+**Autorização:** `RelationshipService.isActiveMember(userId, relationshipId)` e `activeRelationshipId(userId)` são a base da autorização por contexto das próximas fases (dados SHARED exigem membership ativa).
+
 ## ADR-011 — Maven Wrapper
 **Decisão:** versionar `./mvnw` (Maven 3.9.16).
 **Por quê:** build reproduzível em qualquer máquina/CI sem instalar Maven.

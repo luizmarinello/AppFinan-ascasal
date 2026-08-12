@@ -38,13 +38,23 @@ REST sobre HTTPS. Documentação viva em **Swagger UI** (`/swagger-ui.html`) e O
 - **Refresh token**: opaco, em cookie `httpOnly`/`SameSite=Strict`/path `/auth`; rotacionado a cada uso, com detecção de reuso (derruba a família).
 - Senhas com **Argon2id**. Rate limiting nos endpoints sensíveis.
 
+**Fase 3 — relações** (autenticado)
+
+| Método | Rota | Descrição |
+|--------|------|-----------|
+| POST | `/relationships/invitations` | Envia convite (`inviteeEmail`). |
+| GET | `/relationships/invitations?box=received\|sent` | Lista convites pendentes. |
+| POST | `/relationships/invitations/{id}/accept` | Aceita (cria a relação com 2 membros). |
+| POST | `/relationships/invitations/{id}/decline` | Recusa (destinatário). |
+| POST | `/relationships/invitations/{id}/cancel` | Cancela (quem convidou). |
+| GET | `/relationships/me` | Relação ativa do usuário. |
+| POST | `/relationships/{id}/end` | Encerra (freeze; preserva histórico). |
+
+Regras: um usuário só pode estar em **uma relação ativa** (garantido por índice único parcial no banco); aceitar/recusar é só do destinatário (403 caso contrário); cancelar é só de quem convidou.
+
 ## Planejado (próximas fases)
 
 ```
-POST   /relationships/invitations
-POST   /relationships/invitations/{id}/accept | /decline | /cancel
-POST   /relationships/{id}/end
-
 GET/POST/PATCH/DELETE  /accounts
 GET/POST/PATCH/DELETE  /transactions?context=&period=&category=&type=
 POST   /transactions/transfer

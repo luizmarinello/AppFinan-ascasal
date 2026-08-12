@@ -7,7 +7,7 @@ Desenvolvimento por fases. Cada fase entra com testes (financeiros e de autoriza
 | **F0** | Arquitetura e decisões | ✅ aprovada |
 | **F1** | Infra: repo, Docker Compose, Flyway, `/health`, CI | ✅ concluída |
 | **F2** | Autenticação (registro, login, refresh, recuperação de senha, `/me`) | ✅ concluída |
-| **F3** | Usuários e relações (convite/aceite/recusa/cancelar/encerrar) | ⏳ |
+| **F3** | Usuários e relações (convite/aceite/recusa/cancelar/encerrar) | ✅ concluída |
 | **F4** | Contas e transações (receita/despesa/transferência, split, categorias) | ⏳ |
 | **F5** | Dashboard pessoal | ⏳ |
 | **F6** | Finanças conjuntas + dashboard conjunto + SSE | ⏳ |
