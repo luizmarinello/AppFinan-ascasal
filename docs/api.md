@@ -52,10 +52,21 @@ REST sobre HTTPS. Documentação viva em **Swagger UI** (`/swagger-ui.html`) e O
 
 Regras: um usuário só pode estar em **uma relação ativa** (garantido por índice único parcial no banco); aceitar/recusar é só do destinatário (403 caso contrário); cancelar é só de quem convidou.
 
+**Fase 4a — contas** (autenticado; autorização por contexto)
+
+| Método | Rota | Descrição |
+|--------|------|-----------|
+| POST | `/accounts` | Cria conta `PERSONAL` (dono) ou `SHARED` (relação ativa). |
+| GET | `/accounts` | Lista contas visíveis (pessoais + conjuntas da relação). |
+| GET | `/accounts/{id}` | Detalha (403 se sem acesso ao contexto). |
+| PATCH | `/accounts/{id}` | Atualiza (nome/tipo/status). |
+| DELETE | `/accounts/{id}` | Arquiva (soft delete). |
+
+Autorização central em `ContextAuthorization`: `PERSONAL ⇒ dono`; `SHARED ⇒ membro ativo`. Saldos em `NUMERIC(19,4)` / `BigDecimal`.
+
 ## Planejado (próximas fases)
 
 ```
-GET/POST/PATCH/DELETE  /accounts
 GET/POST/PATCH/DELETE  /transactions?context=&period=&category=&type=
 POST   /transactions/transfer
 GET/POST  /categories
