@@ -1,0 +1,15 @@
+# Normaliza para LF no repositório
+* text=auto eol=lf
+
+# Scripts que DEVEM ser LF
+mvnw text eol=lf
+*.sh text eol=lf
+
+# Scripts Windows: CRLF
+*.cmd text eol=crlf
+*.bat text eol=crlf
+
+# Binários
+*.jar binary
+*.png binary
+*.jpg binary

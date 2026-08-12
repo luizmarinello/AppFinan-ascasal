@@ -1,0 +1,49 @@
+# Decisões de arquitetura (ADRs)
+
+Registro curto das decisões e do porquê. Data: 2026-08-12.
+
+## ADR-001 — Plataforma: PWA-first (Next.js)
+**Decisão:** PWA com Next.js, com rota de escape para Capacitor.
+**Por quê:** menor custo, um só código para Android/iOS/web, sem fricção de loja no MVP. iOS suporta Web Push desde 16.4 (com "adicionar à tela de início"). Capacitor permite push nativo/lojas depois sem reescrever.
+**Trade-off:** push no iOS exige app instalado — aceitável para o público (dupla engajada).
+
+## ADR-002 — Backend: Java / Spring Boot
+**Decisão:** Spring Boot 3.5 (Java 21, Maven).
+**Por quê:** escolha do usuário, alinhada à sua experiência (outros projetos em Spring/Flyway). Perde-se o monorepo de tipos compartilhados; recupera-se parte via cliente TS gerado do OpenAPI.
+
+## ADR-003 — Dinheiro: BigDecimal(19,4)
+**Decisão:** `BigDecimal` escala 4 no Java, `NUMERIC(19,4)` no Postgres. Nunca `float`/`double`.
+**Por quê:** evita erros de arredondamento; escala 4 acomoda divisões e percentuais (splits) sem perda. Sempre `setScale(4, RoundingMode.HALF_EVEN)`.
+**Alternativa considerada:** inteiros em centavos (`long`) — descartada a pedido do usuário.
+
+## ADR-004 — Relação genérica (`Relationship`, não `Couple`)
+**Decisão:** entidade `Relationship` + `RelationshipMember`.
+**Por quê:** permite evoluir de casal para dupla/família/sócios sem remodelar. No MVP, 2 membros.
+
+## ADR-005 — Privacidade por contexto
+**Decisão:** `context` (`PERSONAL`/`SHARED`) em toda entidade financeira; autorização por propriedade + contexto no backend.
+**Por quê:** requisito central — relação não dá acesso automático a dado pessoal. Nunca confiar no frontend.
+
+## ADR-006 — Transferência não é receita/despesa
+**Decisão:** duas pernas ligadas por `transfer_group_id`, excluídas dos somatórios.
+**Por quê:** mover dinheiro entre contas próprias não altera patrimônio; contar como despesa/receita distorce relatórios.
+
+## ADR-007 — Recorrências idempotentes
+**Decisão:** marcador `last_generated_period` no template recorrente.
+**Por quê:** garantir que reexecução do scheduler nunca duplique lançamento.
+
+## ADR-008 — Encerrar relação = freeze
+**Decisão:** ao encerrar, marcar `Relationship=ENDED` e membros `LEFT`; preservar histórico; bloquear novos lançamentos `SHARED`.
+**Por quê:** dados financeiros históricos não podem sumir; só se impede a continuidade.
+
+## ADR-009 — Offline só-leitura no MVP
+**Decisão:** cache de leitura via Service Worker; escrita offline (com resolução de conflito) só na Fase 10.
+**Por quê:** escrita offline agrega complexidade de sincronização desproporcional ao MVP.
+
+## ADR-010 — Sync do casal via SSE
+**Decisão:** Server-Sent Events para refletir atividade conjunta; polling como fallback.
+**Por quê:** o casal só precisa "perceber" mudanças; WebSocket bidirecional seria excesso.
+
+## ADR-011 — Maven Wrapper
+**Decisão:** versionar `./mvnw` (Maven 3.9.16).
+**Por quê:** build reproduzível em qualquer máquina/CI sem instalar Maven.

@@ -1,0 +1,27 @@
+# ---- Segredos (NUNCA versionar) ----
+.env
+.env.local
+*.pem
+*.key
+
+# ---- Java / Maven ----
+target/
+!.mvn/wrapper/maven-wrapper.jar
+*.class
+
+# ---- Node / Next.js ----
+node_modules/
+.next/
+out/
+web/.env*
+!web/.env.example
+
+# ---- IDE / OS ----
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
+
+# ---- Logs ----
+*.log
